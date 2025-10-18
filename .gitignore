@@ -1,0 +1,43 @@
+# Visual Studio C++ 控制台工程专用 .gitignore
+
+# ========================
+# 核心忽略项
+# ========================
+
+# Visual Studio 用户特定文件
+*.user
+*.suo
+*.userprefs
+
+# Visual Studio IDE 目录
+.vs/
+.vscode/
+
+# 构建输出目录
+[Bb]in/
+[Bb]uild/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww]in32/
+
+# 编译生成文件
+*.exe
+*.ilk
+*.pdb
+*.obj
+*.iobj
+*.ipdb
+*.tlog
+*.log
+*.idb
+*.pch
+*.ipch
+*.sdf
+*.opensdf
+
+# 预编译头文件
+*.pch
+*.pch.*
