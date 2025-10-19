@@ -126,7 +126,7 @@ bool OptimizedVtuReader::parsePiece(QXmlStreamReader& xml, vtkSmartPointer<vtkUn
 			int numberOfPoints = attrs.value("NumberOfPoints").toString().toInt();
 			int numberOfCells = attrs.value("NumberOfCells").toString().toInt();
 
-			qDebug() << "网格信息: 点数 =" << numberOfPoints << "单元数 =" << numberOfCells;
+			//qDebug() << "网格信息: 点数 =" << numberOfPoints << "单元数 =" << numberOfCells;
 
 			// 解析各个数据部分
 			return parsePieceData(xml, numberOfPoints, numberOfCells, grid);
@@ -170,7 +170,7 @@ bool OptimizedVtuReader::parsePieceData(QXmlStreamReader& xml, int numberOfPoint
 	return false;
 }
 bool OptimizedVtuReader::parsePoints(QXmlStreamReader& xml, int numberOfPoints, vtkSmartPointer<vtkUnstructuredGrid> grid) {
-	qDebug() << "开始解析点坐标数据...";
+	//qDebug() << "开始解析点坐标数据...";
 	
 	while (!xml.atEnd() && !xml.hasError()) {
 		QXmlStreamReader::TokenType token = xml.readNext();
@@ -197,7 +197,7 @@ bool OptimizedVtuReader::parsePoints(QXmlStreamReader& xml, int numberOfPoints, 
 				dataPtr += 3;
 			}
 			grid->SetPoints(points);
-			cout << xml.atEnd() << xml.hasError() << endl;
+			//cout << xml.atEnd() << xml.hasError() << endl;
 
 		}
 		else if (token == QXmlStreamReader::EndElement && xml.name() == "Points") {
@@ -209,7 +209,7 @@ bool OptimizedVtuReader::parsePoints(QXmlStreamReader& xml, int numberOfPoints, 
 }
 // 解析单元数据
 bool OptimizedVtuReader::parseCells(QXmlStreamReader& xml, int numberOfCells, vtkSmartPointer<vtkUnstructuredGrid> grid) {
-	qDebug() << "开始解析单元数据...";
+	//qDebug() << "开始解析单元数据...";
 
 	// 这里需要解析 connectivity, offsets, types 三个数组
 	// 简化实现，实际需要完整解析
@@ -245,7 +245,7 @@ bool OptimizedVtuReader::parsePointData(QXmlStreamReader& xml, int numberOfPoint
 	QString scalars = pointDataAttrs.value("Scalars").toString();
 	QString vectors = pointDataAttrs.value("Vectors").toString();
 
-	qDebug() << "开始解析点数据: Scalars=" << scalars << "Vectors=" << vectors;
+	//qDebug() << "开始解析点数据: Scalars=" << scalars << "Vectors=" << vectors;
 
 	int dataArrayCount = 0;
 
@@ -269,7 +269,7 @@ bool OptimizedVtuReader::parsePointData(QXmlStreamReader& xml, int numberOfPoint
 
 // 解析单元数据
 bool OptimizedVtuReader::parseCellData(QXmlStreamReader& xml, int numberOfCells, vtkSmartPointer<vtkUnstructuredGrid> grid) {
-	qDebug() << "开始解析单元数据...";
+	//qDebug() << "开始解析单元数据...";
 
 	int dataArrayCount = 0;
 
@@ -310,7 +310,7 @@ bool OptimizedVtuReader::loadFile(const QString& filePath)
 		return false;
 	}
 
-	qDebug() << getShortFileName(filePath) + " has been read successly size is:" << fileData.size() << "byte";
+	//qDebug() << getShortFileName(filePath) + " has been read successly size is:" << fileData.size() << "byte";
 	return true;
 }
 //从字符串中解析单元
@@ -351,9 +351,9 @@ bool OptimizedVtuReader::parseCellsFromText(const QString& connText,
 
 		if (*cursor2 == '\0') { cerr << "Error reading cell connectivity for cell " << i << endl; return false; }
 		curr_cursor2 = strtoll(cursor2, &end, 10);
+		if (cursor2 == end) return false; cursor2 = end;
 		long long num_points_in_cell = curr_cursor2 - prev_cursor2;
 		prev_cursor2 = curr_cursor2;
-		if (cursor2 == end) return false; cursor2 = end;
 		*connPtr++ = static_cast<vtkIdType>(num_points_in_cell);
 
 		//skipWhitespace(cursor1);
@@ -391,10 +391,10 @@ bool OptimizedVtuReader::parseDataArray(QXmlStreamReader& xml, int expectedSize,
 	QString rangeMin = attrs.value("RangeMin").toString();
 	QString rangeMax = attrs.value("RangeMax").toString();
 
-	qDebug() << "解析" << dataType << "数据数组:" << name
-		<< "类型:" << type << "格式:" << format
-		<< "组件数:" << numberOfComponents
-		<< "范围: [" << rangeMin << ", " << rangeMax << "]";
+	//qDebug() << "解析" << dataType << "数据数组:" << name
+	//	<< "类型:" << type << "格式:" << format
+	//	<< "组件数:" << numberOfComponents
+	//	<< "范围: [" << rangeMin << ", " << rangeMax << "]";
 
 	xml.readNext();
 	QString dataText = xml.text().toString();
@@ -493,117 +493,462 @@ void OptimizedVtuReader::skipLine(const char*& p) {
 //	std::cout << "There are" << number << "cells" << "Print the first 5 cells below";
 //
 //}
-#include <vtkSmartPointer.h>
-#include <vtkUnstructuredGrid.h>
-#include <vtkPoints.h>
-#include <vtkCell.h>
-#include <vtkCellData.h>
-#include <vtkPointData.h>
-#include <vtkDataSetAttributes.h>
-#include <iostream>
 
-void printPointData(vtkUnstructuredGrid* grid) {
-	vtkPointData* pointData = grid->GetPointData();
-	int numArrays = pointData->GetNumberOfArrays();
+//----------------------------------读取测试模块---------------------------------------
+//#include <vtkSmartPointer.h>
+//#include <vtkUnstructuredGrid.h>
+//#include <vtkPoints.h>
+//#include <vtkCell.h>
+//#include <vtkCellData.h>
+//#include <vtkPointData.h>
+//#include <vtkDataSetAttributes.h>
+//#include <iostream>
+//
+//void printPointData(vtkUnstructuredGrid* grid) {
+//	vtkPointData* pointData = grid->GetPointData();
+//	int numArrays = pointData->GetNumberOfArrays();
+//
+//	std::cout << "\n=== Point Data (first 5 points) ===" << std::endl;
+//	std::cout << "Number of point data arrays: " << numArrays << std::endl;
+//
+//	for (int i = 0; i < numArrays; i++) {
+//		vtkDataArray* array = pointData->GetArray(i);
+//		std::cout << "\nArray " << i << ": " << array->GetName()
+//			<< " (components: " << array->GetNumberOfComponents() << ")" << std::endl;
+//
+//		for (int j = 0; j < 5 && j < array->GetNumberOfTuples(); j++) {
+//			std::cout << "Point[" << j << "]: ";
+//			for (int k = 0; k < array->GetNumberOfComponents(); k++) {
+//				std::cout << array->GetComponent(j, k) << " ";
+//			}
+//			std::cout << std::endl;
+//		}
+//	}
+//}
+//
+//void printCellData(vtkUnstructuredGrid* grid) {
+//	vtkCellData* cellData = grid->GetCellData();
+//	int numArrays = cellData->GetNumberOfArrays();
+//
+//	std::cout << "\n=== Cell Data (first 5 cells) ===" << std::endl;
+//	std::cout << "Number of cell data arrays: " << numArrays << std::endl;
+//
+//	for (int i = 0; i < numArrays; i++) {
+//		vtkDataArray* array = cellData->GetArray(i);
+//		std::cout << "\nArray " << i << ": " << array->GetName()
+//			<< " (components: " << array->GetNumberOfComponents() << ")" << std::endl;
+//
+//		for (int j = 0; j < 5 && j < array->GetNumberOfTuples(); j++) {
+//			std::cout << "Cell[" << j << "]: ";
+//			for (int k = 0; k < array->GetNumberOfComponents(); k++) {
+//				std::cout << array->GetComponent(j, k) << " ";
+//			}
+//			std::cout << std::endl;
+//		}
+//	}
+//}
+//
+//void verifyVtuFile(const QString& filename) {
+//	OptimizedVtuReader reader;
+//	vtkSmartPointer<vtkUnstructuredGrid> grid = vtkSmartPointer<vtkUnstructuredGrid>::New();
+//
+//	std::cout << "Reading file: " << filename.toStdString() << std::endl;
+//	reader.readVtuFile(filename, grid);
+//
+//	std::cout << "\n----------------- Verification Start -----------------------" << std::endl;
+//
+//	// 1. Verify point coordinates
+//	int numPoints = grid->GetNumberOfPoints();
+//	vtkSmartPointer<vtkPoints> points = grid->GetPoints();
+//
+//	std::cout << "\n=== Point Coordinates ===" << std::endl;
+//	std::cout << "Total points: " << numPoints << std::endl;
+//	std::cout << "First 5 point coordinates:" << std::endl;
+//
+//	for (int i = 0; i < 5 && i < numPoints; i++) {
+//		double point[3];
+//		points->GetPoint(i, point);
+//		std::cout << "Point[" << i << "]: "
+//			<< point[0] << ", " << point[1] << ", " << point[2] << std::endl;
+//	}
+//
+//	// 2. Verify cell connectivity
+//	int numCells = grid->GetNumberOfCells();
+//
+//	std::cout << "\n=== Cell Connectivity ===" << std::endl;
+//	std::cout << "Total cells: " << numCells << std::endl;
+//	std::cout << "First 5 cell types and point IDs:" << std::endl;
+//
+//	for (int i = 0; i < 5 && i < numCells; i++) {
+//		vtkCell* cell = grid->GetCell(i);
+//		std::cout << "Cell[" << i << "]: ";
+//		std::cout << "Type: " << cell->GetClassName()
+//			<< " (VTK type ID: " << cell->GetCellType() << "), ";
+//		std::cout << "Point IDs: ";
+//
+//		for (int j = 0; j < cell->GetNumberOfPoints(); j++) {
+//			std::cout << cell->GetPointId(j);
+//			if (j < cell->GetNumberOfPoints() - 1) {
+//				std::cout << ", ";
+//			}
+//		}
+//		std::cout << std::endl;
+//	}
+//
+//	// 3. Verify point data
+//	printPointData(grid);
+//
+//	// 4. Verify cell data
+//	printCellData(grid);
+//
+//	std::cout << "\n----------------- Verification Complete -----------------------" << std::endl;
+//}
 
-	std::cout << "\n=== Point Data (first 5 points) ===" << std::endl;
-	std::cout << "Number of point data arrays: " << numArrays << std::endl;
+//int main() {
+//	//verifyVtuFile("E:/SAM-file/vtuout000304.vtu");
+//	//verifyVtuFile("E:/SAM-file/dam_1_0_0.vtu");
+//	vtkSmartPointer<vtkUnstructuredGrid> grid = vtkSmartPointer<vtkUnstructuredGrid>::New();
+//
+//
+//
+//
+//
+//	return 0;
+//}
 
-	for (int i = 0; i < numArrays; i++) {
-		vtkDataArray* array = pointData->GetArray(i);
-		std::cout << "\nArray " << i << ": " << array->GetName()
-			<< " (components: " << array->GetNumberOfComponents() << ")" << std::endl;
 
-		for (int j = 0; j < 5 && j < array->GetNumberOfTuples(); j++) {
-			std::cout << "Point[" << j << "]: ";
-			for (int k = 0; k < array->GetNumberOfComponents(); k++) {
-				std::cout << array->GetComponent(j, k) << " ";
-			}
-			std::cout << std::endl;
-		}
-	}
-}
 
-void printCellData(vtkUnstructuredGrid* grid) {
-	vtkCellData* cellData = grid->GetCellData();
-	int numArrays = cellData->GetNumberOfArrays();
 
-	std::cout << "\n=== Cell Data (first 5 cells) ===" << std::endl;
-	std::cout << "Number of cell data arrays: " << numArrays << std::endl;
-
-	for (int i = 0; i < numArrays; i++) {
-		vtkDataArray* array = cellData->GetArray(i);
-		std::cout << "\nArray " << i << ": " << array->GetName()
-			<< " (components: " << array->GetNumberOfComponents() << ")" << std::endl;
-
-		for (int j = 0; j < 5 && j < array->GetNumberOfTuples(); j++) {
-			std::cout << "Cell[" << j << "]: ";
-			for (int k = 0; k < array->GetNumberOfComponents(); k++) {
-				std::cout << array->GetComponent(j, k) << " ";
-			}
-			std::cout << std::endl;
-		}
-	}
-}
-
-void verifyVtuFile(const QString& filename) {
-	OptimizedVtuReader reader;
-	vtkSmartPointer<vtkUnstructuredGrid> grid = vtkSmartPointer<vtkUnstructuredGrid>::New();
-
-	std::cout << "Reading file: " << filename.toStdString() << std::endl;
-	reader.readVtuFile(filename, grid);
-
-	std::cout << "\n----------------- Verification Start -----------------------" << std::endl;
-
-	// 1. Verify point coordinates
-	int numPoints = grid->GetNumberOfPoints();
-	vtkSmartPointer<vtkPoints> points = grid->GetPoints();
-
-	std::cout << "\n=== Point Coordinates ===" << std::endl;
-	std::cout << "Total points: " << numPoints << std::endl;
-	std::cout << "First 5 point coordinates:" << std::endl;
-
-	for (int i = 0; i < 5 && i < numPoints; i++) {
-		double point[3];
-		points->GetPoint(i, point);
-		std::cout << "Point[" << i << "]: "
-			<< point[0] << ", " << point[1] << ", " << point[2] << std::endl;
-	}
-
-	// 2. Verify cell connectivity
-	int numCells = grid->GetNumberOfCells();
-
-	std::cout << "\n=== Cell Connectivity ===" << std::endl;
-	std::cout << "Total cells: " << numCells << std::endl;
-	std::cout << "First 5 cell types and point IDs:" << std::endl;
-
-	for (int i = 0; i < 5 && i < numCells; i++) {
-		vtkCell* cell = grid->GetCell(i);
-		std::cout << "Cell[" << i << "]: ";
-		std::cout << "Type: " << cell->GetClassName()
-			<< " (VTK type ID: " << cell->GetCellType() << "), ";
-		std::cout << "Point IDs: ";
-
-		for (int j = 0; j < cell->GetNumberOfPoints(); j++) {
-			std::cout << cell->GetPointId(j);
-			if (j < cell->GetNumberOfPoints() - 1) {
-				std::cout << ", ";
-			}
-		}
-		std::cout << std::endl;
-	}
-
-	// 3. Verify point data
-	printPointData(grid);
-
-	// 4. Verify cell data
-	printCellData(grid);
-
-	std::cout << "\n----------------- Verification Complete -----------------------" << std::endl;
-}
-
-int main() {
-	verifyVtuFile("E:/SAM-file/vtuout000304.vtu");
-	//verifyVtuFile("E:/SAM-file/dam_1_0_0.vtu");
-	return 0;
-}
+//--------------------------------多线程渲染测试模块--------------------------------------
+// AnimationTimerCallback 类
+//class AnimationTimerCallback : public vtkCommand {
+//public:
+//	static AnimationTimerCallback* New() {
+//		return new AnimationTimerCallback;
+//	}
+//
+//	// 【核心修改】在这里设置活动标量
+//	void Execute(vtkObject* caller, unsigned long eventId, void* callData) override {
+//		this->CurrentFrameIndex = (this->CurrentFrameIndex + 1) % this->Grids->size();
+//		vtkDataSet* currentGrid = (*this->Grids)[this->CurrentFrameIndex];
+//
+//		// --- 新增代码 ---
+//		// 在将数据送入Mapper之前，确保当前Grid的活动标量是正确的
+//		if (currentGrid->GetPointData()->GetArray(this->ScalarArrayName.c_str())) {
+//			currentGrid->GetPointData()->SetActiveScalars(this->ScalarArrayName.c_str());
+//		}
+//		else if (currentGrid->GetCellData()->GetArray(this->ScalarArrayName.c_str())) {
+//			currentGrid->GetCellData()->SetActiveScalars(this->ScalarArrayName.c_str());
+//		}
+//		// --- 新增代码结束 ---
+//
+//		this->Mapper->SetInputData(currentGrid);
+//		this->TextActor->SetInput((*this->FileNames)[this->CurrentFrameIndex].c_str());
+//		this->RenderWindow->Render();
+//	}
+//
+//	// 【修改】更新 SetData 函数以接收数组名称
+//	void SetData(
+//		std::vector<vtkSmartPointer<vtkDataSet>>* grids,
+//		const std::vector<std::string>* fileNames,
+//		vtkDataSetMapper* mapper,
+//		vtkTextActor* textActor,
+//		vtkRenderWindow* renderWindow,
+//		const std::string& scalarArrayName) { // <-- 新增参数
+//		this->Grids = grids;
+//		this->FileNames = fileNames;
+//		this->Mapper = mapper;
+//		this->TextActor = textActor;
+//		this->RenderWindow = renderWindow;
+//		this->ScalarArrayName = scalarArrayName; // <-- 保存数组名称
+//	}
+//
+//private:
+//	int CurrentFrameIndex = 0;
+//	std::vector<vtkSmartPointer<vtkDataSet>>* Grids = nullptr;
+//	const std::vector<std::string>* FileNames = nullptr;
+//	vtkDataSetMapper* Mapper = nullptr;
+//	vtkTextActor* TextActor = nullptr;
+//	vtkRenderWindow* RenderWindow = nullptr;
+//	std::string ScalarArrayName; // <-- 新增成员变量
+//};
+//
+//void animateGrids(
+//	std::vector<vtkSmartPointer<vtkDataSet>>& grids,
+//	const std::vector<std::string>& fileNames,
+//	double globalMin, double globalMax,
+//	const char* scalarBarTitle) {
+//	if (grids.empty()) {
+//		std::cout << "No grids to animate." << std::endl;
+//		return;
+//	}
+//
+//	vtkSmartPointer<vtkRenderer> renderer = vtkSmartPointer<vtkRenderer>::New();
+//	renderer->SetBackground(0.1, 0.2, 0.4);
+//	vtkSmartPointer<vtkRenderWindow> renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+//	renderWindow->AddRenderer(renderer);
+//	renderWindow->SetSize(1000, 800);
+//	renderWindow->SetWindowName("VTK Animation Player");
+//	vtkSmartPointer<vtkRenderWindowInteractor> interactor = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+//	interactor->SetRenderWindow(renderWindow);
+//
+//	vtkSmartPointer<vtkDataSetMapper> mapper = vtkSmartPointer<vtkDataSetMapper>::New();
+//	mapper->SetInputData(grids[0]);
+//	mapper->SetScalarRange(globalMin, globalMax);
+//
+//	vtkSmartPointer<vtkColorTransferFunction> ctf = vtkSmartPointer<vtkColorTransferFunction>::New();
+//	ctf->AddRGBPoint(globalMin, 0.2, 0.2, 1.0); // 蓝色
+//	ctf->AddRGBPoint((globalMin + globalMax) / 2.0, 1.0, 1.0, 1.0); // 白色
+//	ctf->AddRGBPoint(globalMax, 1.0, 0.2, 0.2); // 红色
+//	mapper->SetLookupTable(ctf);
+//
+//	if (grids[0]->GetPointData()->GetScalars()) {
+//		mapper->SetScalarModeToUsePointData();
+//		mapper->SelectColorArray(grids[0]->GetPointData()->GetScalars()->GetName());
+//	}
+//	else if (grids[0]->GetCellData()->GetScalars()) {
+//		mapper->SetScalarModeToUseCellData();
+//		mapper->SelectColorArray(grids[0]->GetCellData()->GetScalars()->GetName());
+//	}
+//
+//	vtkSmartPointer<vtkActor> actor = vtkSmartPointer<vtkActor>::New();
+//	actor->SetMapper(mapper);
+//	renderer->AddActor(actor);
+//
+//	vtkSmartPointer<vtkScalarBarActor> scalarBar = vtkSmartPointer<vtkScalarBarActor>::New();
+//	scalarBar->SetLookupTable(mapper->GetLookupTable());
+//	scalarBar->SetTitle(scalarBarTitle);
+//	scalarBar->SetNumberOfLabels(5);
+//	renderer->AddActor2D(scalarBar);
+//
+//	vtkSmartPointer<vtkTextActor> textActor = vtkSmartPointer<vtkTextActor>::New();
+//	textActor->SetInput(fileNames[0].c_str());
+//	textActor->GetTextProperty()->SetFontSize(16);
+//	textActor->GetTextProperty()->SetColor(1.0, 1.0, 1.0);
+//	textActor->SetPosition(20, 20);
+//	renderer->AddActor2D(textActor);
+//
+//	vtkSmartPointer<AnimationTimerCallback> callback = vtkSmartPointer<AnimationTimerCallback>::New();
+//	callback->SetData(&grids, &fileNames, mapper, textActor, renderWindow, std::string(scalarBarTitle));
+//
+//	interactor->AddObserver(vtkCommand::TimerEvent, callback);
+//	interactor->Initialize();
+//	interactor->CreateRepeatingTimer(100);
+//
+//	std::cout << "\nStarting animation... Close the window to stop." << std::endl;
+//	renderWindow->Render();
+//	interactor->Start();
+//}
+//
+//std::pair<double, double> calculateGlobalScalarRange(
+//	const std::vector<vtkSmartPointer<vtkDataSet>>& grids,
+//	std::string& determinedArrayName)
+//{
+//	if (grids.empty()) {
+//		return std::make_pair(0.0, 0.0);
+//	}
+//
+//	// --- 1. 首先，在主线程中确定要使用的数组名称 ---
+//	const char* arrayName = nullptr;
+//	if (grids[0]->GetPointData()->GetNumberOfArrays() > 0) {
+//		arrayName = grids[0]->GetPointData()->GetArray(0)->GetName();
+//	}
+//	else if (grids[0]->GetCellData()->GetNumberOfArrays() > 0) {
+//		arrayName = grids[0]->GetCellData()->GetArray(0)->GetName();
+//	}
+//	else {
+//
+//		return std::make_pair(0.0, 0.0);
+//	}
+//	determinedArrayName = arrayName;
+//	std::cout << "\n--- Calculating Global Scalar Range from loaded data ('" << determinedArrayName << "') ---" << std::endl;
+//
+//	// --- 2. 定义并行任务 (Worker Lambda) ---
+//	//   [&] 捕获外部变量(grids, arrayName)的引用
+//	auto worker = [&](size_t start, size_t end) -> std::pair<double, double> {
+//		double localMin = std::numeric_limits<double>::max();
+//		double localMax = std::numeric_limits<double>::lowest();
+//
+//		for (size_t i = start; i < end; ++i) {
+//			vtkDataSet* grid = grids[i];
+//
+//			// 【关键修正】: 在循环内部为当前 grid 获取 dataArray
+//			vtkDataArray* dataArray = grid->GetPointData()->GetArray(arrayName);
+//			if (!dataArray) {
+//				dataArray = grid->GetCellData()->GetArray(arrayName);
+//			}
+//
+//			// 现在可以安全地使用 dataArray
+//			if (dataArray) {
+//				double range[2];
+//				dataArray->GetRange(range);
+//				localMin = std::min(localMin, range[0]);
+//				localMax = std::max(localMax, range[1]);
+//			}
+//		}
+//		return { localMin, localMax };
+//	};
+//
+//	// --- 3. 分发任务到线程池 ---
+//	unsigned int num_threads = std::thread::hardware_concurrency();
+//	if (grids.size() < num_threads) {
+//		num_threads = grids.size();
+//	}
+//	std::vector<std::future<std::pair<double, double>>> futures;
+//	size_t start_index = 0;
+//
+//	for (unsigned int i = 0; i < num_threads; ++i) {
+//		size_t files_for_this_thread = grids.size() / num_threads + (i < grids.size() % num_threads ? 1 : 0);
+//		if (files_for_this_thread == 0) continue;
+//		size_t end_index = start_index + files_for_this_thread;
+//		futures.push_back(std::async(std::launch::async, worker, start_index, end_index));
+//		start_index = end_index;
+//	}
+//
+//	// --- 4. 收集并合并结果 (Reduction) ---
+//	double globalMin = std::numeric_limits<double>::max();   // 【改进】: 只在这里定义一次
+//	double globalMax = std::numeric_limits<double>::lowest(); // 【改进】: 只在这里定义一次
+//
+//	for (auto& f : futures) {
+//		auto local_range = f.get(); // f.get()会等待线程完成并返回结果
+//		globalMin = std::min(globalMin, local_range.first);
+//		globalMax = std::max(globalMax, local_range.second);
+//	}
+//
+//	std::cout << "--------------------------------------------------------" << std::endl;
+//	return { globalMin, globalMax };
+//}
+//
+//std::string getShortFileName(const std::string& filePath) {
+//	size_t last_slash_pos = filePath.find_last_of("/\\");
+//	if (std::string::npos != last_slash_pos) { return filePath.substr(last_slash_pos + 1); }
+//	return filePath;
+//}
+//
+//std::mutex g_cout_mutex;
+//void print_safe(const std::string& message) {
+//	std::lock_guard<std::mutex> lock(g_cout_mutex);
+//	cout << message << endl;
+//}
+//
+//struct FileReadResult {
+//	std::string filePath;
+//	vtkSmartPointer<vtkUnstructuredGrid> grid;
+//	bool operator<(const FileReadResult& other) const { return filePath < other.filePath; }
+//};
+//
+//void load_files_worker(const std::vector<std::string>& files_to_process, std::vector<FileReadResult>& results) {
+//	for (const auto& filePath : files_to_process) {
+//		print_safe("Thread [" + std::to_string(std::hash<std::thread::id>()(std::this_thread::get_id())) + "] processing: " + getShortFileName(filePath));
+//		OptimizedVtuReader myReader;
+//		auto grid = vtkSmartPointer<vtkUnstructuredGrid>::New();
+//		if (myReader.readVtuFile(filePath.c_str(), grid)) {
+//			if (grid && grid->GetNumberOfPoints() > 0) {
+//				results.push_back({ filePath, grid });
+//			}
+//			else {
+//				print_safe("Warning: Grid is empty for " + filePath);
+//			}
+//		}
+//		else {
+//			print_safe("Warning: Failed to read file with custom reader: " + filePath);
+//		}
+//	}
+//}
+//
+//int main() {
+//	std::vector<std::string> vtkFilePaths;
+//	// 请确保将路径修改为您的文件实际存放的位置
+//	vtkFilePaths.push_back("E:/SAM-file/vtuout000000.vtu");
+//	vtkFilePaths.push_back("E:/SAM-file/vtuout000152.vtu");
+//	vtkFilePaths.push_back("E:/SAM-file/vtuout000304.vtu");
+//	vtkFilePaths.push_back("E:/SAM-file/vtuout000454.vtu");
+//	vtkFilePaths.push_back("E:/SAM-file/vtuout000604.vtu");
+//	vtkFilePaths.push_back("E:/SAM-file/vtuout000754.vtu");
+//	vtkFilePaths.push_back("E:/SAM-file/vtuout000904.vtu");
+//	vtkFilePaths.push_back("E:/SAM-file/vtuout001054.vtu");
+//	// ... 在此添加其他文件路径 ...
+//
+//	if (vtkFilePaths.empty()) { cout << "No .vtk files specified." << endl; return 0; }
+//	std::sort(vtkFilePaths.begin(), vtkFilePaths.end());
+//	cout << "Found " << vtkFilePaths.size() << " VTK files to process." << endl << endl;
+//
+//	// --- 单线程基准测试 ---
+//	cout << "--- Starting Single-Threaded Benchmark (with new high-performance reader) ---" << endl;
+//	auto start_time_st = std::chrono::high_resolution_clock::now();
+//	std::vector<FileReadResult> single_thread_results;
+//	for (const auto& filePath : vtkFilePaths) {
+//		cout << "Reading: " << getShortFileName(filePath) << "..." << endl;
+//		OptimizedVtuReader myReader;
+//		auto grid = vtkSmartPointer<vtkUnstructuredGrid>::New();
+//		if (myReader.readVtuFile(QString(filePath.c_str()), grid)) {
+//			if (grid && grid->GetNumberOfPoints() > 0) {
+//				single_thread_results.push_back({ filePath, grid });
+//			}
+//		}
+//	}
+//	auto end_time_st = std::chrono::high_resolution_clock::now();
+//	std::chrono::duration<double> duration_st = end_time_st - start_time_st;
+//	cout << "--- Single-Threaded Benchmark Finished ---" << endl;
+//	cout << "Successfully loaded " << single_thread_results.size() << " datasets." << endl;
+//	cout << "Time taken: " << duration_st.count() << " seconds." << endl << endl;
+//
+//	// --- 多线程性能测试 ---
+//	cout << "--- Starting Multi-Threaded Performance Test ---" << endl;
+//	auto start_time_mt = std::chrono::high_resolution_clock::now();
+//	unsigned int num_threads = std::thread::hardware_concurrency();
+//	if (num_threads == 0) num_threads = 2;
+//	num_threads = std::min(num_threads, (unsigned int)vtkFilePaths.size());
+//	print_safe("Using " + std::to_string(num_threads) + " threads.");
+//	std::vector<std::thread> threads;
+//	std::vector<std::vector<FileReadResult>> results_per_thread(num_threads);
+//	size_t start_index = 0;
+//	for (unsigned int i = 0; i < num_threads; ++i) {
+//		size_t files_for_this_thread = vtkFilePaths.size() / num_threads + (i < vtkFilePaths.size() % num_threads ? 1 : 0);
+//		size_t end_index = start_index + files_for_this_thread;
+//		std::vector<std::string> files_subset(vtkFilePaths.begin() + start_index, vtkFilePaths.begin() + end_index);
+//		threads.push_back(std::thread(load_files_worker, files_subset, std::ref(results_per_thread[i])));
+//		start_index = end_index;
+//	}
+//	for (auto& t : threads) { t.join(); }
+//	std::vector<FileReadResult> multi_thread_results;
+//	for (const auto& thread_results : results_per_thread) {
+//		multi_thread_results.insert(multi_thread_results.end(), thread_results.begin(), thread_results.end());
+//	}
+//	auto end_time_mt = std::chrono::high_resolution_clock::now();
+//	std::chrono::duration<double> duration_mt = end_time_mt - start_time_mt;
+//	cout << "--- Multi-Threaded Test Finished ---" << endl;
+//	cout << "Successfully loaded " << multi_thread_results.size() << " datasets." << endl;
+//	cout << "Time taken: " << duration_mt.count() << " seconds." << endl << endl;
+//
+//	// --- 总结与可视化 ---
+//	cout << "================= Performance Summary =================" << endl;
+//	cout << "Single-Threaded Time: " << duration_st.count() << " s" << endl;
+//	cout << "Multi-Threaded Time:  " << duration_mt.count() << " s" << endl;
+//	if (duration_mt.count() > 1e-9) {
+//		double speedup = duration_st.count() / duration_mt.count();
+//		cout.precision(2);
+//		cout << "Speedup: " << std::fixed << speedup << "x" << endl;
+//	}
+//	cout << "=====================================================" << endl << endl;
+//
+//	std::sort(multi_thread_results.begin(), multi_thread_results.end());
+//	std::vector<vtkSmartPointer<vtkDataSet>> allGrids;
+//	std::vector<std::string> shortFileNames;
+//	for (const auto& res : multi_thread_results) {
+//		allGrids.push_back(res.grid);
+//		shortFileNames.push_back(getShortFileName(res.filePath));
+//	}
+//
+//	if (!allGrids.empty()) {
+//		std::string scalarBarTitle;
+//		std::pair<double, double> globalRange = calculateGlobalScalarRange(allGrids, scalarBarTitle);
+//		animateGrids(allGrids, shortFileNames, globalRange.first, globalRange.second, scalarBarTitle.c_str());
+//	}
+//	else {
+//		cout << "No datasets were loaded, cannot start visualization." << endl;
+//	}
+//
+//	cout << "\nAnimation window closed. Exiting program." << endl;
+//	return 0;
+//}
